@@ -35,6 +35,10 @@ services:
       - ./robot.env
     environment:
       - TZ=Asia/Shanghai
+      # sensevoice 自托管 STT 依赖 funasr_onnx：主环境在镜像里，容器重建会丢，
+      # 故由 install_stt_persist.sh 装进挂载卷 /AstrBot/data/stt-pkgs，
+      # 再从这里把它加入导入路径（重建不丢，幂等脚本可重跑）。
+      - PYTHONPATH=/AstrBot/data/stt-pkgs
       # 允许无密码完成首次账号初始化（源码 auth_service.py:482）
       # 生效条件：值为 1/true/yes/on，且 dashboard host ∈ {127.0.0.1, localhost, ::1}
       # 初始化完成后可以删掉这行，改为用自己设置的账号密码登录。
