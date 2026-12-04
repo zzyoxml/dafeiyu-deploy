@@ -44,6 +44,14 @@ HKCU\...\Run\DaFeiYuBotAutostart
   但每条回复都失败，而 `start.bat` 只验容器健康，看不出来。
 - `autostart.bat` 开头几个变量可用环境变量覆盖（`START_DSH=0` / `GW_TRIES=2`
   之类），调脚本时不必改文件。
+- `DSH_DATA` 是**可选**的：不设就按当前用户目录启动 DSH；只有在 DSH 确实把
+  数据放在 `D:\DSHData` 时才设它（`D:\DSH NEXT\启动DSH.bat` 就是这么做的）。
+  设错了不会启动失败，但 DSH 起来是空会话列表——别想当然抄。
+- 退出码：全流程任何一步 `[FAIL]` 都会以 `1` 退出，并在日志末尾写
+  `autostart FAILED`。开机时没人看窗口，排查只看 `logs\autostart.log` 的
+  `[FAIL]` 行。
+- `autostart.vbs` 找不到 `autostart.bat`（被改名/挪走）时，会往
+  `%TEMP%\dafeiyu-autostart.log` 写一行再退出，不会静默失败。
 
 ## ⚠ 三个 `.bat` 必须保持纯 ASCII
 

@@ -16,14 +16,27 @@
 
 Option Explicit
 
-Dim fso, sh, here, batPath
+Dim fso, sh, here, batPath, logPath, msg
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh  = CreateObject("WScript.Shell")
 
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 batPath = here & "\autostart.bat"
 
-If Not fso.FileExists(batPath) Then WScript.Quit 1
+If Not fso.FileExists(batPath) Then
+  ' Stay silent at logon, but leave a trace: otherwise a renamed or
+  ' moved project folder makes autostart die without any sign at all.
+  On Error Resume Next
+  logPath = sh.ExpandEnvironmentStrings("%TEMP%") & "\dafeiyu-autostart.log"
+  msg = Now & " autostart.vbs: missing " & batPath & vbCrLf
+  Dim f
+  Set f = fso.OpenTextFile(logPath, 8, True)
+  f.Write msg
+  f.Close
+  If Err.Number <> 0 Then Err.Clear
+  On Error Goto 0
+  WScript.Quit 1
+End If
 
 sh.CurrentDirectory = here
 
