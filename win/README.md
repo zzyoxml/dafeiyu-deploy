@@ -17,9 +17,33 @@
 | `stop-guard.ps1` | 精确杀掉守护进程（见下方 Bug 2） |
 | `guard.sh` | Windows 侧守护：读心跳文件，失联才干预 WSL |
 | `guard-autostart.vbs` | 无窗口启动 `guard.sh`，注册表 Run 项指向它 |
+| `autostart-install.bat` | 注册/注销**整机开机自启**（`install` / `uninstall`） |
+| `autostart.vbs` | 开机自启的 shim：窗口不可见地拉起 `autostart.bat` |
+| `autostart.bat` | 开机自启的实际流程（无 `pause`，全程写 `logs\autostart.log`） |
 | `keepalive.sh` | 手动巡检 |
 | `run.sh` | 旧版启动脚本，保留参考 |
 | `fix-wsl-run.bat` | WSL 被模拟器关掉时的修复（需管理员，之后要重启） |
+
+## 开机自启（autostart-*）
+
+`guard-autostart.vbs` 只是把**守护**拉起来，电脑重启/重新登录后它自己不会跑；
+真正让机器人跟着开机起来的是这一套三件套：
+
+```
+HKCU\...\Run\DaFeiYuBotAutostart
+  → wscript.exe autostart.vbs        (窗口不可见)
+    → cmd /c autostart.bat           (核心流程)
+      → 等网关 8326 起来（必要时先启动 DSH NEXT）
+      → 等 WSL 可用 → /root/start-bot.sh → guard-autostart.vbs → 等 18901
+```
+
+- 安装：双击 `autostart-install.bat`（写 HKCU，**不需要管理员**）
+- 卸载：`autostart-install.bat uninstall`
+- 验证：`wscript.exe autostart.vbs` 手动跑一次，看 `logs\autostart.log`
+- 顺序不能反：**网关 8326 必须在机器人之前**。反了的话 AstrBot 照样 healthy，
+  但每条回复都失败，而 `start.bat` 只验容器健康，看不出来。
+- `autostart.bat` 开头几个变量可用环境变量覆盖（`START_DSH=0` / `GW_TRIES=2`
+  之类），调脚本时不必改文件。
 
 ## ⚠ 三个 `.bat` 必须保持纯 ASCII
 

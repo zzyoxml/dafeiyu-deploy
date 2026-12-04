@@ -31,6 +31,9 @@ docker compose up -d
 日常操作（Windows 侧双击即可）：`start.bat` / `status.bat` / `stop.bat`，
 详见 [使用说明.md](使用说明.md)、[README-部署工作区.md](README-部署工作区.md)。
 
+开机自启：双击一次 `autostart-install.bat` 即可（写 HKCU，不需要管理员）；
+注销用 `autostart-install.bat uninstall`。重装系统后要重跑一次。
+
 ---
 
 ## 架构
