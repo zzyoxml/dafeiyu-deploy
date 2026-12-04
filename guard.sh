@@ -36,10 +36,28 @@ LOCK="$BASE/logs/guard.lock"
 HB_FILE="//wsl\$/Ubuntu-24.04/root/anchor.beat"   # 直读，不启动 wsl.exe
 HB_STALE=120          # 心跳超过这个秒数算失联
 
-# node 的位置仍来自那套外部工具（Our Free Model 运行时），
-# 但用户名不再写死：按当前用户展开。
-NODE_BIN="$HOME/AppData/Local/Our Free Model/runtime/node.exe"
+# node 的位置不再写死。历史上用的是外部工具自带的运行时
+# （Our Free Model/runtime/node.exe），但那个目录会被卸载/搬迁，
+# 一旦消失 guard 就只会每 30 秒刷 "FAIL 找不到 node"，
+# Windows 侧 18901 转发静静地死掉（2026-12-04 事故的第二个原因）。
+# 现在按「专用运行时 → 系统 node → PATH」依次找，找到一个能跑的为止。
 LLM_FWD="$BASE/llm-forward.mjs"
+
+resolve_node() {
+  local c
+  for c in \
+    "$HOME/AppData/Local/Our Free Model/runtime/node.exe" \
+    "$HOME/.dsh/dsh-runtimes/"*/dependencies/node/bin/node.exe \
+    "/c/Program Files/nodejs/node.exe" \
+    "/c/Program Files (x86)/nodejs/node.exe"
+  do
+    [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
+  done
+  command -v node 2>/dev/null && return 0
+  return 1
+}
+
+NODE_BIN="$(resolve_node 2>/dev/null)"
 
 mkdir -p "$BASE/logs" 2>/dev/null
 
@@ -137,11 +155,12 @@ while true; do
 
   # --- LLM 网关转发（Windows 侧，与 wsl 无关）---
   if ! netstat -ano 2>/dev/null | grep -q ':18901 .*LISTENING'; then
-    if [ -x "$NODE_BIN" ] && [ -f "$LLM_FWD" ]; then
+    [ -z "$NODE_BIN" ] && NODE_BIN="$(resolve_node 2>/dev/null)"
+    if [ -n "$NODE_BIN" ] && [ -x "$NODE_BIN" ] && [ -f "$LLM_FWD" ]; then
       "$NODE_BIN" "$LLM_FWD" >>"$BASE/logs/llm-forward.log" 2>&1 &
-      log "LLM 转发已重新拉起 (pid $!)"
+      log "LLM 转发已重新拉起 (pid $!, node=$NODE_BIN)"
     else
-      log "FAIL 找不到 node 或 llm-forward.mjs"
+      log "FAIL 找不到 node 或 llm-forward.mjs (node='$NODE_BIN')"
     fi
   fi
 
