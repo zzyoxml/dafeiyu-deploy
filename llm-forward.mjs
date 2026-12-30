@@ -22,7 +22,7 @@ import net from 'node:net'
 const LISTEN_HOST = '0.0.0.0'
 const LISTEN_PORT = 18901
 const TARGET_HOST = '127.0.0.1'
-const TARGET_PORT = 8326
+const TARGET_PORT = 8327
 
 const server = net.createServer((client) => {
   const upstream = net.connect(TARGET_PORT, TARGET_HOST)
