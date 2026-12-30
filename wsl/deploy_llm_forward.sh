@@ -2,7 +2,7 @@
 # 一键部署：把 LLM 网关转发器搬到 WSL 内（2026-11-21）
 #
 #   · WSL 版转发器监听 0.0.0.0:18902（容器经 docker 网桥 172.19.0.1 访问）
-#   · 转发目标 = 当前 Windows vEth:8326（DSH NEXT 网关），每次启动重测地址
+#   · 转发目标 = 当前 Windows vEth:8327（DSH NEXT 网关），每次启动重测地址
 #   · cron 每分钟自愈：网络变了或进程死了都会自动重启
 #   · AstrBot 的 api_base 指向 http://172.19.0.1:18902/v1
 set -eu
@@ -73,6 +73,6 @@ print("   备份:", BAK)
 PYEOF
 
 echo "=== 5. 先拉起一次转发器 ==="
-/opt/dafeiyu/start_llm_forward.sh && echo "  首次拉起 OK" || echo "  首次拉起失败（正常现象：防火墙还没放行 8326，属预期）"
+/opt/dafeiyu/start_llm_forward.sh && echo "  首次拉起 OK" || echo "  首次拉起失败（正常现象：防火墙还没放行 8327，属预期）"
 
 echo "=== DONE ==="

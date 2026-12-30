@@ -3,7 +3,7 @@ REM ============================================================
 REM  DaFeiYu QQ Bot - boot autostart (NO pause, writes a log)
 REM
 REM  Runs from HKCU\...\Run via autostart.vbs (hidden window).
-REM  Order matters: the LLM gateway (DSH, port 8326) must be up
+REM  Order matters: the LLM gateway (DSH, port 8327) must be up
 REM  before the bot, otherwise AstrBot starts fine but every
 REM  reply fails, and nothing in start.bat notices.
 REM
@@ -39,8 +39,8 @@ REM running this script - note that it must then be set at logon too,
 REM and that the folder must be the one actually in use, or DSH comes up
 REM with an empty session list.
 
-REM ===== 1) LLM gateway: DSH NEXT listens on 127.0.0.1:8326 =====
-call :portup 8326
+REM ===== 1) LLM gateway: DSH NEXT listens on 127.0.0.1:8327 =====
+call :portup 8327
 if not errorlevel 1 goto gw_ok
 if not "%START_DSH%"=="1" goto gw_skip
 if not exist "%DSH_EXE%" goto gw_warn
@@ -53,25 +53,25 @@ start "" "%DSH_EXE%"
 set /a gw_try=0
 :gw_wait
 set /a gw_try+=1
-call :portup 8326
+call :portup 8327
 if not errorlevel 1 goto gw_ok
 if %gw_try% geq %GW_TRIES% goto gw_warn
 call :nap 2
 goto gw_wait
 
 :gw_warn
-echo [dsh] WARN port 8326 still closed - bot will start, replies will fail >> "%LOG%"
+echo [dsh] WARN port 8327 still closed - bot will start, replies will fail >> "%LOG%"
 echo        start DSH manually, or check "%DSH_EXE%" >> "%LOG%"
 set "FAILED=1"
 goto gw_done
 
 :gw_skip
-echo [dsh] gateway 8326 closed but START_DSH=0 - not starting DSH >> "%LOG%"
+echo [dsh] gateway 8327 closed but START_DSH=0 - not starting DSH >> "%LOG%"
 set "FAILED=1"
 goto gw_done
 
 :gw_ok
-echo [dsh] gateway 8326 OK >> "%LOG%"
+echo [dsh] gateway 8327 OK >> "%LOG%"
 
 REM ===== 2) wait for WSL to be usable (docker/systemd need a few sec) =====
 :gw_done
@@ -169,8 +169,8 @@ endlocal
 exit /b 1
 
 REM ---- helper: is a TCP port listening?  call :portup <port> ----
-REM The trailing space matters: findstr is a substring match, so ":8326"
-REM alone would also hit a listener on 18326. Every netstat local-address
+REM The trailing space matters: findstr is a substring match, so ":8327"
+REM alone would also hit a listener on 18327. Every netstat local-address
 REM column is space padded, so ":PORT " pins it to the port exactly.
 :portup
 netstat -ano 2>nul | findstr /r /c:":%~1 " | findstr "LISTENING" >nul 2>&1

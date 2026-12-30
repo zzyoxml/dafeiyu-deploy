@@ -7,7 +7,7 @@
  *   （表现为 TCP 通、HTTP 超时）。
  *   容器经 docker 网桥 172.19.0.1:18902 访问本转发器，全程不出 WSL；
  *   唯一跨边界的一跳是本进程 -> Windows vEth:18901（Windows 上的 llm-forward.mjs，
- *   监听 0.0.0.0 并负责最后一跳 127.0.0.1:8326，因为 DSH 网关只绑本机回环）。
+ *   监听 0.0.0.0 并负责最后一跳 127.0.0.1:8327，因为 DSH 网关只绑本机回环）。
  *   start_llm_forward.sh 每分钟自愈：重新检测 vEth 地址并按需重启。
  *
  * 与 Windows 版 llm-forward.mjs 逻辑相同，只把地址改成环境变量可配。
@@ -19,7 +19,7 @@ import fs from 'node:fs'
 const LISTEN_HOST = process.env.DSH_FWD_HOST || '0.0.0.0'
 const LISTEN_PORT = Number(process.env.DSH_FWD_PORT || '18902')
 const TARGET_HOST = process.env.DSH_GW_HOST || '127.0.0.1'
-const TARGET_PORT = Number(process.env.DSH_GW_PORT || '8326')
+const TARGET_PORT = Number(process.env.DSH_GW_PORT || '8327')
 
 // [调试日志] 记录每条连接的握手与首字节，排查「容器->转发器数据被掐」问题
 const LOG = (msg) => {

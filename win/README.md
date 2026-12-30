@@ -33,14 +33,14 @@
 HKCU\...\Run\DaFeiYuBotAutostart
   → wscript.exe autostart.vbs        (窗口不可见)
     → cmd /c autostart.bat           (核心流程)
-      → 等网关 8326 起来（必要时先启动 DSH NEXT）
+      → 等网关 8327 起来（必要时先启动 DSH NEXT）
       → 等 WSL 可用 → /root/start-bot.sh → guard-autostart.vbs → 等 18901
 ```
 
 - 安装：双击 `autostart-install.bat`（写 HKCU，**不需要管理员**）
 - 卸载：`autostart-install.bat uninstall`
 - 验证：`wscript.exe autostart.vbs` 手动跑一次，看 `logs\autostart.log`
-- 顺序不能反：**网关 8326 必须在机器人之前**。反了的话 AstrBot 照样 healthy，
+- 顺序不能反：**网关 8327 必须在机器人之前**。反了的话 AstrBot 照样 healthy，
   但每条回复都失败，而 `start.bat` 只验容器健康，看不出来。
 - `autostart.bat` 开头几个变量可用环境变量覆盖（`START_DSH=0` / `GW_TRIES=2`
   之类），调脚本时不必改文件。

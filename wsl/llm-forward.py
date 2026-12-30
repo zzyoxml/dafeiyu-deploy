@@ -8,7 +8,7 @@
   故本转发器改用 Python。Windows 侧的 llm-forward.mjs（node）因走回环不受影响。
 
 链路：容器(172.19.0.x) -> 本进程 0.0.0.0:18902 -> Windows vEth:18901
-      -> Windows node 转发器 -> 127.0.0.1:8326 网关。
+      -> Windows node 转发器 -> 127.0.0.1:8327 网关。
 地址全部走环境变量，由 start_llm_forward.sh 每分钟自愈重测。
 """
 import os
@@ -19,7 +19,7 @@ import threading
 LISTEN_HOST = os.environ.get("DSH_FWD_HOST", "0.0.0.0")
 LISTEN_PORT = int(os.environ.get("DSH_FWD_PORT", "18902"))
 TARGET_HOST = os.environ.get("DSH_GW_HOST", "127.0.0.1")
-TARGET_PORT = int(os.environ.get("DSH_GW_PORT", "8326"))
+TARGET_PORT = int(os.environ.get("DSH_GW_PORT", "8327"))
 
 
 def pump(src: socket.socket, dst: socket.socket) -> None:
